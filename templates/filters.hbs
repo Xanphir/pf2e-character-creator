@@ -1,0 +1,12 @@
+<div class="pcc-filters">
+    <i class="fa-solid fa-filter"></i>
+    <select data-filter="skill">
+        <option value="">{{localize "PF2ECC.Filter.AnySkill"}}</option>
+        {{#each filters.skills}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+    <select data-filter="trait">
+        <option value="">{{localize "PF2ECC.Filter.AnyTrait"}}</option>
+        {{#each filters.traits}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+    {{#if filters.active}}<button type="button" class="pcc-link" data-action="clearFilters"><i class="fa-solid fa-xmark"></i> {{localize "PF2ECC.Filter.Clear"}}</button>{{/if}}
+</div>

@@ -1,0 +1,101 @@
+<div class="pcc-root pcc-revise">
+    <header class="pcc-banner">
+        <img class="pcc-portrait" src="{{actor.img}}" alt="">
+        <div class="pcc-banner-text">
+            <h1>{{actor.name}}</h1>
+            <div class="pcc-levels">
+                <span class="pcc-lvl new">{{level}}</span>
+                <span class="pcc-class">{{className}}</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="pcc-body">
+        <nav class="pcc-steps">
+            <ol>
+                {{#if feats.length}}<li class="pcc-steps-heading">{{localize "PF2ECC.Revise.Feats"}}</li>{{/if}}
+                {{#each feats}}
+                <li class="pcc-step-link {{#if active}}active{{/if}} {{#if changed}}complete{{/if}}" data-action="target" data-id="{{id}}">
+                    <span class="pcc-step-icon"><i class="{{icon}}"></i></span>
+                    <span class="pcc-step-label"><small>{{label}}</small><br>{{#if changed}}<s>{{name}}</s> {{newName}}{{else}}{{name}}{{/if}}</span>
+                    {{#if changed}}<span class="pcc-step-state"><i class="fa-solid fa-pen"></i></span>{{/if}}
+                </li>
+                {{/each}}
+                {{#if spells.length}}<li class="pcc-steps-heading">{{localize "PF2ECC.Revise.Spells"}}</li>{{/if}}
+                {{#each spells}}
+                <li class="pcc-step-link {{#if active}}active{{/if}} {{#if changed}}complete{{/if}}" data-action="target" data-id="{{id}}">
+                    <span class="pcc-step-icon"><i class="{{icon}}"></i></span>
+                    <span class="pcc-step-label"><small>{{label}}</small><br>{{#if changed}}<s>{{name}}</s> {{newName}}{{else}}{{name}}{{/if}}</span>
+                    {{#if changed}}<span class="pcc-step-state"><i class="fa-solid fa-pen"></i></span>{{/if}}
+                </li>
+                {{/each}}
+            </ol>
+        </nav>
+
+        <section class="pcc-pane">
+            {{#if target}}
+            <h2 class="pcc-step-title">{{localize "PF2ECC.Revise.Replace" name=target.name}}</h2>
+            <div class="pcc-toolbar">
+                <input type="search" class="pcc-search" placeholder="{{localize 'PF2ECC.Search'}}" value="{{search}}">
+                {{> pccRarity rarity=rarity}}
+                <label class="pcc-check"><input type="checkbox" data-eligible {{#if eligibleOnly}}checked{{/if}}> {{localize "PF2ECC.EligibleOnly"}}</label>
+                <span class="pcc-total"><span class="pcc-count">{{total}}</span> {{localize "PF2ECC.Options"}}</span>
+            </div>
+            <div class="pcc-split">
+                <ul class="pcc-list">
+                    {{#each rows}}
+                    <li class="pcc-row {{#if selected}}selected{{/if}} {{#if previewing}}previewing{{/if}} {{#if locked}}locked{{/if}}" data-action="preview" data-uuid="{{uuid}}" data-search="{{search}}">
+                        <img src="{{img}}" alt="">
+                        <div class="pcc-row-main">
+                            <div class="pcc-row-title">
+                                <span class="name">{{name}}</span>
+                                {{#if rarityLabel}}<span class="rarity {{rarity}}">{{rarityLabel}}</span>{{/if}}
+                                {{#if heightened}}<span class="heightened">{{localize "PF2ECC.Spells.Heightened" rank=pickRank}}</span>{{/if}}
+                            </div>
+                            {{#if prereqs.length}}
+                            <div class="pcc-prereqs">{{#each prereqs}}<span class="prereq {{state}}">{{text}}</span>{{/each}}</div>
+                            {{/if}}
+                        </div>
+                        <span class="lvl">{{level}}</span>
+                        {{#if locked}}
+                        <span class="pcc-add locked" data-tooltip="{{localize 'PF2ECC.Lock.Tooltip'}}"><i class="fa-solid fa-lock"></i></span>
+                        {{else}}
+                        <button type="button" class="pcc-add" data-action="choose" data-uuid="{{uuid}}" data-tooltip="{{localize 'PF2ECC.Revise.Use'}}"><i class="fa-solid fa-right-left"></i></button>
+                        {{/if}}
+                    </li>
+                    {{else}}
+                    <li class="pcc-empty">{{localize "PF2ECC.NoResults"}}</li>
+                    {{/each}}
+                </ul>
+                {{> pccDetail}}
+            </div>
+            {{else}}
+            <h2 class="pcc-step-title">{{localize "PF2ECC.Revise.Title"}}</h2>
+            <p class="pcc-lede">{{localize "PF2ECC.Revise.Lede"}}</p>
+            <p class="pcc-note">{{#if isGM}}{{localize "PF2ECC.Revise.NoteGM"}}{{else}}{{localize "PF2ECC.Revise.NotePlayer"}}{{/if}}</p>
+            {{#unless feats.length}}{{#unless spells.length}}<p class="pcc-warning">{{localize "PF2ECC.Revise.Nothing"}}</p>{{/unless}}{{/unless}}
+            {{/if}}
+
+            {{#if changeCount}}
+            <div class="pcc-changes">
+                <strong>{{localize "PF2ECC.Revise.Pending"}}</strong>
+                <ul>
+                    {{#each changes}}
+                    <li>{{where}}: <s>{{oldName}}</s> <i class="fa-solid fa-arrow-right"></i> <strong>{{newName}}</strong>
+                        <button type="button" class="pcc-link" data-action="undo" data-id="{{oldId}}"><i class="fa-solid fa-rotate-left"></i></button></li>
+                    {{/each}}
+                </ul>
+            </div>
+            {{/if}}
+        </section>
+    </div>
+
+    <footer class="pcc-footer">
+        <span class="pcc-note">{{localize "PF2ECC.Revise.Footer"}}</span>
+        <span class="pcc-spacer"></span>
+        <button type="button" class="pcc-confirm" data-action="submit" {{#unless changeCount}}disabled{{/unless}} {{#if busy}}disabled{{/if}}>
+            {{#if busy}}<i class="fa-solid fa-spinner fa-spin"></i>{{else}}<i class="fa-solid {{#if isGM}}fa-check{{else}}fa-envelope{{/if}}"></i>{{/if}}
+            {{#if isGM}}{{localize "PF2ECC.Revise.Apply"}}{{else}}{{localize "PF2ECC.Revise.Send"}}{{/if}}
+        </button>
+    </footer>
+</div>

@@ -1,0 +1,311 @@
+<div class="pcc-root">
+    {{!-- Banner --}}
+    <header class="pcc-banner">
+        <img class="pcc-portrait" src="{{actor.img}}" alt="">
+        <div class="pcc-banner-text">
+            <h1>{{actor.name}}</h1>
+            <div class="pcc-levels">
+                <span class="pcc-lvl old">{{plan.from}}</span>
+                <i class="fa-solid fa-angles-right"></i>
+                <span class="pcc-lvl new">{{plan.to}}</span>
+                <span class="pcc-class">{{plan.className}}</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="pcc-body">
+        {{!-- Step navigation --}}
+        <nav class="pcc-steps">
+            <ol>
+                {{#each steps}}
+                <li class="pcc-step-link {{#if active}}active{{/if}} {{#if complete}}complete{{else}}incomplete{{/if}} {{#if visited}}visited{{/if}}"
+                    data-action="goto" data-step="{{id}}">
+                    <span class="pcc-step-icon"><i class="{{icon}}"></i></span>
+                    <span class="pcc-step-label">{{label}}</span>
+                    <span class="pcc-step-state">
+                        {{#if complete}}<i class="fa-solid fa-check"></i>{{else}}<i class="fa-solid fa-circle-exclamation"></i>{{/if}}
+                    </span>
+                </li>
+                {{/each}}
+            </ol>
+        </nav>
+
+        <section class="pcc-pane">
+            <h2 class="pcc-step-title">{{step.label}}</h2>
+
+            {{!-- ============ OVERVIEW ============ --}}
+            {{#if step.is_overview}}
+            <div class="pcc-overview">
+                <p class="pcc-lede">{{localize "PF2ECC.Overview.Lede" level=plan.to}}</p>
+                {{#if overview.noClass}}<p class="pcc-warning">{{localize "PF2ECC.Overview.NoClass"}}</p>{{/if}}
+                {{#if overview.manualBoosts}}<p class="pcc-note">{{localize "PF2ECC.Overview.ManualBoosts"}}</p>{{/if}}
+                <ul class="pcc-gains">
+                    {{#each overview.gains}}
+                    <li><i class="{{icon}}"></i><span>{{text}}</span></li>
+                    {{/each}}
+                </ul>
+                <p class="pcc-note">{{localize "PF2ECC.Overview.Choices" n=overview.choiceCount}}</p>
+            </div>
+            {{/if}}
+
+            {{!-- ============ HIT POINTS ============ --}}
+            {{#if step.is_hp}}
+            <div class="pcc-hp">
+                <div class="pcc-hp-big">
+                    <i class="fa-solid fa-heart"></i>
+                    <span class="from">{{hp.current}}</span>
+                    <i class="fa-solid fa-arrow-right-long"></i>
+                    <span class="to">{{hp.after}}</span>
+                </div>
+                <table class="pcc-hp-table">
+                    <tr><td>{{localize "PF2ECC.HP.Class"}}</td><td>+{{hp.perLevel}}</td></tr>
+                    <tr><td>{{localize "PF2ECC.HP.Con"}}</td><td>{{hp.conLabel}}</td></tr>
+                    {{#if hp.conBoost}}<tr class="bonus"><td>{{localize "PF2ECC.HP.Retro"}}</td><td>+{{hp.retro}}</td></tr>{{/if}}
+                    <tr class="total"><td>{{localize "PF2ECC.HP.Total"}}</td><td>+{{hp.total}}</td></tr>
+                </table>
+                <p class="pcc-note">{{localize "PF2ECC.HP.Note"}}</p>
+            </div>
+            {{/if}}
+
+            {{!-- ============ CLASS FEATURES ============ --}}
+            {{#if step.is_features}}
+            <div class="pcc-split">
+                <ul class="pcc-list pcc-cards">
+                    {{#each features}}
+                    <li class="pcc-card {{#if (eq uuid @root.preview.uuid)}}previewing{{/if}}" data-action="preview" data-uuid="{{uuid}}">
+                        <img src="{{img}}" alt="">
+                        <span class="name">{{name}}</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </li>
+                    {{/each}}
+                </ul>
+                {{> pccDetail}}
+            </div>
+            <p class="pcc-note">{{localize "PF2ECC.Features.Note"}}</p>
+            {{/if}}
+
+            {{!-- ============ ATTRIBUTE BOOSTS ============ --}}
+            {{#if step.is_boosts}}
+            <p class="pcc-lede">{{#if boosts.gradual}}{{localize "PF2ECC.Boosts.Gradual"}}{{else}}{{localize "PF2ECC.Boosts.Lede" n=boosts.count}}{{/if}}</p>
+            <div class="pcc-boosts">
+                {{#each boosts.attrs}}
+                <button type="button" class="pcc-attr {{#if picked}}picked{{/if}} {{#if isKey}}key{{/if}}" data-action="pickBoost" data-attr="{{key}}" {{#if disabled}}disabled{{/if}}>
+                    <span class="abbr">{{abbr}}</span>
+                    <span class="label">{{label}}</span>
+                    <span class="mod">{{mod}}{{#if newMod}} <i class="fa-solid fa-arrow-right"></i> {{newMod}}{{/if}}</span>
+                    {{#if partial}}<span class="tag">{{localize "PF2ECC.Boosts.Partial"}}</span>{{/if}}
+                    {{#if blocked}}<span class="tag">{{localize "PF2ECC.Boosts.Blocked"}}</span>{{/if}}
+                    {{#if isKey}}<span class="tag key">{{localize "PF2ECC.Boosts.Key"}}</span>{{/if}}
+                </button>
+                {{/each}}
+            </div>
+            <p class="pcc-counter">{{localize "PF2ECC.Boosts.Remaining" n=boosts.remaining}}</p>
+            {{#if boosts.planned}}<p class="pcc-planned"><i class="fa-solid fa-map"></i> {{localize "PF2ECC.Plan.FromPlan"}}</p>{{/if}}
+            <p class="pcc-note">{{localize "PF2ECC.Boosts.Note"}}</p>
+            {{/if}}
+
+            {{!-- ============ SKILLS ============ --}}
+            {{#if (or step.is_skills step.is_newSkill)}}
+            <p class="pcc-lede">
+                {{#if skills.isNew}}{{localize "PF2ECC.Skills.NewLede"}}{{else}}{{localize "PF2ECC.Skills.Lede" rank=skills.maxRankLabel}}{{/if}}
+            </p>
+            {{#if skills.planned}}<p class="pcc-planned"><i class="fa-solid fa-map"></i> {{localize "PF2ECC.Plan.FromPlan"}}</p>{{/if}}
+            <ul class="pcc-skills">
+                {{#each skills.rows}}
+                <li>
+                    <button type="button" class="pcc-skill {{#if picked}}picked{{/if}} {{rankClass}}" data-action="pickSkill" data-which="{{../skills.which}}" data-key="{{key}}" {{#if disabled}}disabled{{/if}}>
+                        <span class="label">{{label}}{{#if isLore}} <i class="fa-solid fa-book"></i>{{/if}}</span>
+                        <span class="pips">{{#each pips}}<i class="pip {{#if filled}}filled{{/if}} {{#if next}}next{{/if}}"></i>{{/each}}</span>
+                        <span class="rank">{{rankLabel}}{{#if picked}} <i class="fa-solid fa-arrow-right"></i> {{newRankLabel}}{{/if}}</span>
+                    </button>
+                </li>
+                {{/each}}
+            </ul>
+            {{/if}}
+
+            {{!-- ============ FEATS ============ --}}
+            {{#if step.is_feat}}
+            <p class="pcc-lede">{{feat.hint}}</p>
+            <div class="pcc-toolbar">
+                <input type="search" class="pcc-search" placeholder="{{localize 'PF2ECC.Search'}}" value="{{feat.search}}">
+                {{> pccRarity rarity=feat.rarity}}
+                <label class="pcc-check"><input type="checkbox" data-eligible {{#if feat.eligibleOnly}}checked{{/if}}> {{localize "PF2ECC.HideLocked"}}</label>
+                <span class="pcc-total"><span class="pcc-count">{{feat.total}}</span> {{localize "PF2ECC.Options"}}</span>
+            </div>
+            {{> pccFilters filters=feat.filters}}
+            {{#if feat.planned}}
+            <div class="pcc-planned {{#unless feat.planned.ok}}warn{{/unless}}">
+                <i class="fa-solid fa-map"></i>
+                <span><strong>{{feat.planned.title}}</strong>{{#if feat.planned.note}} · {{feat.planned.note}}{{/if}}</span>
+            </div>
+            {{/if}}
+            {{#if feat.chosen}}
+            <div class="pcc-chosen">
+                <img src="{{feat.chosen.img}}" alt="">
+                <span>{{localize "PF2ECC.Chosen"}}: <strong>{{feat.chosen.name}}</strong></span>
+                <button type="button" class="pcc-link" data-action="clearFeat"><i class="fa-solid fa-xmark"></i> {{localize "PF2ECC.Clear"}}</button>
+            </div>
+            {{/if}}
+            <div class="pcc-split">
+                <ul class="pcc-list">
+                    {{#each feat.rows}}
+                    <li class="pcc-row {{#if selected}}selected{{/if}} {{#if previewing}}previewing{{/if}} {{#if locked}}locked{{/if}}"
+                        data-action="chooseFeat" data-uuid="{{uuid}}" data-search="{{search}}">
+                        <img src="{{img}}" alt="">
+                        <div class="pcc-row-main">
+                            <div class="pcc-row-title">
+                                <span class="name">{{name}}</span>
+                                {{#if glyph}}<span class="glyph">{{glyph}}</span>{{/if}}
+                                {{#if planned}}<span class="pcc-plan-badge"><i class="fa-solid fa-star"></i> {{localize "PF2ECC.Plan.Badge"}}</span>{{/if}}
+                                {{#if rarityLabel}}<span class="rarity {{rarity}}">{{rarityLabel}}</span>{{/if}}
+                            </div>
+                            {{#if prereqs.length}}
+                            <div class="pcc-prereqs">
+                                {{#each prereqs}}<span class="prereq {{state}}">{{text}}</span>{{/each}}
+                            </div>
+                            {{/if}}
+                        </div>
+                        {{#if locked}}<i class="fa-solid fa-lock pcc-lock" data-tooltip="{{localize 'PF2ECC.Lock.Tooltip'}}"></i>{{/if}}
+                        <span class="lvl">{{level}}</span>
+                    </li>
+                    {{else}}
+                    <li class="pcc-empty">{{localize "PF2ECC.NoResults"}}</li>
+                    {{/each}}
+                </ul>
+                {{> pccDetail}}
+            </div>
+            {{/if}}
+
+            {{!-- ============ SPELLS ============ --}}
+            {{#if step.is_spells}}
+            <p class="pcc-lede">{{spells.categoryLabel}} · {{spells.traditionLabel}} — <strong>{{spells.requirement}}</strong></p>
+            {{#if spells.slotChanges.length}}
+            <div class="pcc-slots">
+                <label class="pcc-check"><input type="checkbox" data-apply-slots="{{spells.entry.entryId}}" {{#if spells.applySlots}}checked{{/if}}> {{localize "PF2ECC.Spells.ApplySlots"}}</label>
+                <ul>
+                    {{#each spells.slotChanges}}
+                    <li><span class="rank">{{localize "PF2ECC.Spells.RankN" rank=rank}}</span> {{from}} <i class="fa-solid fa-arrow-right"></i> <strong>{{to}}</strong></li>
+                    {{/each}}
+                </ul>
+            </div>
+            {{/if}}
+            {{#if isGM}}
+            <div class="pcc-gm-traditions">
+                <i class="fa-solid fa-crown" data-tooltip="{{localize 'PF2ECC.GMOnly'}}"></i>
+                <span>{{localize "PF2ECC.Spells.GMTraditions"}}</span>
+                {{#each spells.traditions}}
+                <button type="button" class="pcc-trad {{#if open}}open{{/if}}" data-action="toggleTradition" data-tradition="{{slug}}">{{#if open}}<i class="fa-solid fa-lock-open"></i>{{else}}<i class="fa-solid fa-lock"></i>{{/if}} {{label}}</button>
+                {{/each}}
+            </div>
+            {{else}}{{#if spells.openTraditions}}
+            <p class="pcc-note">{{localize "PF2ECC.Spells.ExtraTraditions" list=spells.openTraditions}}</p>
+            {{/if}}{{/if}}
+            <div class="pcc-ranks">
+                {{#if spells.showAllRanks}}
+                <button type="button" class="pcc-rank {{#if spells.allActive}}active{{/if}}" data-action="spellRank" data-rank="all">{{localize "PF2ECC.Spells.All"}}</button>
+                {{/if}}
+                {{#each spells.ranks}}
+                <button type="button" class="pcc-rank {{#if active}}active{{/if}} {{#if isNeeded}}needed{{/if}}" data-action="spellRank" data-rank="{{rank}}">
+                    {{rank}}{{#if isNeeded}} <span class="need">{{have}}/{{needed}}</span>{{/if}}
+                </button>
+                {{/each}}
+            </div>
+            {{#if spells.canSwap}}{{#if spells.swappable.length}}
+            <details class="pcc-swap" {{#if spells.swap}}open{{/if}}>
+                <summary><i class="fa-solid fa-right-left"></i> {{localize "PF2ECC.Spells.SwapTitle"}}{{#if spells.swap}}: <strong>{{spells.swap.name}}</strong>{{/if}}</summary>
+                <p class="pcc-note">{{localize "PF2ECC.Spells.SwapHint"}}</p>
+                <ul class="pcc-picks">
+                    {{#each spells.swappable}}
+                    <li class="pcc-pick swappable {{#if swapped}}swapped{{/if}}" data-action="swapOut" data-id="{{id}}">
+                        <img src="{{img}}" alt=""><span>{{name}}</span><span class="rank-badge">{{rank}}</span>
+                    </li>
+                    {{/each}}
+                </ul>
+            </details>
+            {{/if}}{{/if}}
+            {{#if spells.gifts.length}}
+            <ul class="pcc-picks">
+                {{#each spells.gifts}}
+                <li class="pcc-pick gift" data-action="preview" data-uuid="{{uuid}}" data-tooltip="{{localize 'PF2ECC.Spells.GiftTip'}}">
+                    {{#if img}}<img src="{{img}}" alt="">{{/if}}<span>{{name}}</span><span class="rank-badge">{{rank}}</span><i class="fa-solid fa-lock"></i>
+                </li>
+                {{/each}}
+            </ul>
+            {{/if}}
+            {{#if spells.picks.length}}
+            <ul class="pcc-picks">
+                {{#each spells.picks}}
+                <li class="pcc-pick" data-action="preview" data-uuid="{{uuid}}">
+                    <img src="{{img}}" alt=""><span>{{name}}</span><span class="rank-badge">{{rank}}</span>
+                    <button type="button" class="pcc-link" data-action="removeSpell" data-index="{{index}}"><i class="fa-solid fa-xmark"></i></button>
+                </li>
+                {{/each}}
+            </ul>
+            {{/if}}
+            <div class="pcc-toolbar">
+                <input type="search" class="pcc-search" placeholder="{{localize 'PF2ECC.Search'}}" value="{{spells.search}}">
+                {{> pccRarity rarity=spells.rarity}}
+                <label class="pcc-check"><input type="checkbox" data-eligible {{#if spells.eligibleOnly}}checked{{/if}}> {{localize "PF2ECC.EligibleOnly"}}</label>
+                <span class="pcc-total"><span class="pcc-count">{{spells.total}}</span> {{localize "PF2ECC.Options"}}</span>
+            </div>
+            <div class="pcc-split">
+                <ul class="pcc-list">
+                    {{#each spells.rows}}
+                    <li class="pcc-row {{#if previewing}}previewing{{/if}} {{#if locked}}locked{{/if}}" data-action="preview" data-uuid="{{uuid}}" data-search="{{search}}">
+                        <img src="{{img}}" alt="">
+                        <div class="pcc-row-main">
+                            <div class="pcc-row-title">
+                                <span class="name">{{name}}</span>
+                                {{#if rarityLabel}}<span class="rarity {{rarity}}">{{rarityLabel}}</span>{{/if}}
+                                {{#if heightened}}<span class="heightened">{{localize "PF2ECC.Spells.Heightened" rank=pickRank}}</span>{{/if}}
+                                {{#if offList}}<span class="offlist">{{localize "PF2ECC.Spells.OffList"}}</span>{{/if}}
+                            </div>
+                        </div>
+                        <span class="lvl">{{rank}}</span>
+                        {{#if locked}}
+                        <span class="pcc-add locked" data-tooltip="{{localize 'PF2ECC.Lock.Tooltip'}}"><i class="fa-solid fa-lock"></i></span>
+                        {{else if full}}
+                        <span class="pcc-add locked" data-tooltip="{{localize 'PF2ECC.Spells.Full'}}"><i class="fa-solid fa-ban"></i></span>
+                        {{else}}
+                        <button type="button" class="pcc-add" data-action="addSpell" data-uuid="{{uuid}}" data-rank="{{pickRank}}" data-tooltip="{{localize 'PF2ECC.Spells.Add'}}"><i class="fa-solid fa-plus"></i></button>
+                        {{/if}}
+                    </li>
+                    {{else}}
+                    <li class="pcc-empty">{{localize "PF2ECC.NoResults"}}</li>
+                    {{/each}}
+                </ul>
+                {{> pccDetail}}
+            </div>
+            {{/if}}
+
+            {{!-- ============ REVIEW ============ --}}
+            {{#if step.is_review}}
+            <p class="pcc-lede">{{localize "PF2ECC.Review.Lede" level=review.to}}</p>
+            <ul class="pcc-review">
+                {{#each review.sections}}
+                <li class="{{#if missing}}missing{{/if}}" {{#if stepId}}data-action="goto" data-step="{{stepId}}"{{/if}}>
+                    <i class="{{icon}}"></i>
+                    <span class="label">{{label}}</span>
+                    <span class="value">{{#if img}}<img src="{{img}}" alt="">{{/if}}{{value}}</span>
+                    {{#if missing}}<i class="fa-solid fa-circle-exclamation warn"></i>{{/if}}
+                </li>
+                {{/each}}
+            </ul>
+            {{#if review.missingCount}}<p class="pcc-warning">{{localize "PF2ECC.Review.Missing" n=review.missingCount}}</p>{{/if}}
+            {{/if}}
+        </section>
+    </div>
+
+    <footer class="pcc-footer">
+        <button type="button" data-action="prev" {{#if isFirst}}disabled{{/if}}><i class="fa-solid fa-chevron-left"></i> {{localize "PF2ECC.Back"}}</button>
+        <span class="pcc-spacer"></span>
+        {{#if isLast}}
+        <button type="button" class="pcc-confirm" data-action="confirm" {{#if busy}}disabled{{/if}}>
+            {{#if busy}}<i class="fa-solid fa-spinner fa-spin"></i>{{else}}<i class="fa-solid fa-angles-up"></i>{{/if}}
+            {{localize "PF2ECC.LevelUp"}}
+        </button>
+        {{else}}
+        <button type="button" class="pcc-next" data-action="next">{{localize "PF2ECC.Next"}} <i class="fa-solid fa-chevron-right"></i></button>
+        {{/if}}
+    </footer>
+</div>

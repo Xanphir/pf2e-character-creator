@@ -1,0 +1,61 @@
+<aside class="pcc-detail">
+    {{#if @root.preview}}
+    <header>
+        <img src="{{@root.preview.img}}" alt="">
+        <div>
+            <h3>{{@root.preview.name}}</h3>
+            {{#if @root.preview.level}}<span class="pcc-level-tag">{{@root.preview.typeLabel}} {{@root.preview.level}}</span>{{/if}}
+        </div>
+    </header>
+    {{#if @root.preview.traits.length}}
+    <div class="pcc-traits">
+        {{#each @root.preview.traits}}<span class="trait {{#if rarity}}rarity {{slug}}{{/if}}">{{label}}</span>{{/each}}
+    </div>
+    {{/if}}
+    {{#if @root.preview.facts.length}}
+    <div class="pcc-facts big">{{#each @root.preview.facts}}<span>{{this}}</span>{{/each}}</div>
+    {{/if}}
+    {{#if @root.lock}}
+    {{#if @root.lock.locked}}
+    <div class="pcc-lock-banner">
+        <i class="fa-solid fa-lock"></i>
+        <div>
+            <strong>{{localize "PF2ECC.Lock.Title"}}</strong>
+            <ul>{{#each @root.lock.reasons}}<li>{{this}}</li>{{/each}}</ul>
+            {{#if @root.isGM}}
+            <button type="button" data-action="grantAccess" data-uuid="{{@root.lock.uuid}}"><i class="fa-solid fa-lock-open"></i> {{localize "PF2ECC.Lock.Unlock"}}</button>
+            {{else if @root.lock.requested}}
+            <em>{{localize "PF2ECC.Request.Waiting"}}</em>
+            {{else}}
+            <button type="button" data-action="requestAccess" data-uuid="{{@root.lock.uuid}}"><i class="fa-solid fa-envelope"></i> {{localize "PF2ECC.Lock.Ask"}}</button>
+            {{/if}}
+        </div>
+    </div>
+    {{else if @root.lock.unlocked}}
+    <div class="pcc-unlocked-banner"><i class="fa-solid fa-lock-open"></i> {{localize "PF2ECC.Lock.Unlocked"}}</div>
+    {{/if}}
+    {{#if @root.lock.rarityWarning}}
+    <div class="pcc-warn-banner"><i class="fa-solid fa-gem"></i><div>{{@root.lock.rarityWarning}}</div></div>
+    {{/if}}
+    {{#if @root.lock.warnings.length}}
+    <div class="pcc-warn-banner">
+        <i class="fa-solid fa-scroll"></i>
+        <div>
+            <strong>{{localize "PF2ECC.Lock.WarnTitle"}}</strong>
+            <ul>{{#each @root.lock.warnings}}<li>{{this}}</li>{{/each}}</ul>
+            <span>{{localize "PF2ECC.Lock.WarnBody"}}</span>
+        </div>
+    </div>
+    {{/if}}
+    {{/if}}
+    {{#if @root.preview.prerequisites}}
+    <p class="pcc-prereq-line"><strong>{{localize "PF2ECC.Prerequisites"}}</strong> {{@root.preview.prerequisites}}</p>
+    {{/if}}
+    <div class="pcc-description">{{{@root.preview.html}}}</div>
+    {{else}}
+    <div class="pcc-detail-empty">
+        <i class="fa-solid fa-hand-pointer"></i>
+        <p>{{localize "PF2ECC.PreviewHint"}}</p>
+    </div>
+    {{/if}}
+</aside>

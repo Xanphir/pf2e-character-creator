@@ -1,0 +1,126 @@
+<div class="pcc-root pcc-revise pcc-planner">
+    <header class="pcc-banner">
+        <img class="pcc-portrait" src="{{actor.img}}" alt="">
+        <div class="pcc-banner-text">
+            <h1>{{actor.name}}</h1>
+            <div class="pcc-levels">
+                <span class="pcc-lvl new">{{level}}</span>
+                <span class="pcc-class">{{className}}</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="pcc-body">
+        <nav class="pcc-steps">
+            <ol>
+                {{#each levels}}
+                <li class="pcc-steps-heading">{{localize "PF2ECC.Plan.LevelN" level=level}}</li>
+                {{#each slots}}
+                <li class="pcc-step-link {{#if active}}active{{/if}} {{#if planned}}{{#unless broken}}complete{{/unless}}{{/if}} {{#if broken}}broken{{/if}}" data-action="target" data-id="{{slotId}}" {{#if broken}}data-tooltip="{{issue}}"{{/if}}>
+                    <span class="pcc-step-icon"><i class="{{icon}}"></i></span>
+                    <span class="pcc-step-label"><small>{{label}}</small><br>{{#if summary}}{{summary}}{{else}}<em>{{localize "PF2ECC.Plan.Open"}}</em>{{/if}}</span>
+                    {{#if broken}}<span class="pcc-step-state"><i class="fa-solid fa-triangle-exclamation"></i></span>{{else if planned}}<span class="pcc-step-state"><i class="fa-solid fa-star"></i></span>{{/if}}
+                </li>
+                {{/each}}
+                {{/each}}
+            </ol>
+        </nav>
+
+        <section class="pcc-pane">
+            {{#if target}}
+            <h2 class="pcc-step-title">{{localize "PF2ECC.Plan.SlotTitle" group=target.label level=target.level}}</h2>
+            {{#if issue}}
+            <div class="pcc-lock-banner"><i class="fa-solid fa-triangle-exclamation"></i>
+                <div><strong>{{localize "PF2ECC.Plan.Broken"}}</strong><ul>{{#each issue}}<li>{{this}}</li>{{/each}}</ul></div>
+            </div>
+            {{/if}}
+
+            {{#if target.isBoosts}}
+            <p class="pcc-lede">{{localize "PF2ECC.Plan.BoostsLede"}}</p>
+            <div class="pcc-boosts">
+                {{#each boosts.attrs}}
+                <button type="button" class="pcc-attr {{#if picked}}picked{{/if}}" data-action="pickBoost" data-attr="{{key}}" {{#if disabled}}disabled{{/if}}>
+                    <span class="abbr">{{abbr}}</span>
+                    <span class="label">{{label}}</span>
+                    <span class="mod">{{mod}}{{#if newMod}} <i class="fa-solid fa-arrow-right"></i> {{newMod}}{{/if}}</span>
+                    {{#if partial}}<span class="tag">{{localize "PF2ECC.Boosts.Partial"}}</span>{{/if}}
+                </button>
+                {{/each}}
+            </div>
+            <p class="pcc-counter">{{localize "PF2ECC.Boosts.Remaining" n=boosts.remaining}}</p>
+            {{/if}}
+
+            {{#if target.isSkill}}
+            <p class="pcc-lede">{{localize "PF2ECC.Skills.Lede" rank=skills.maxRankLabel}}</p>
+            <ul class="pcc-skills">
+                {{#each skills.rows}}
+                <li>
+                    <button type="button" class="pcc-skill {{#if picked}}picked{{/if}} {{rankClass}}" data-action="pickSkill" data-key="{{key}}" {{#if disabled}}disabled{{/if}}>
+                        <span class="label">{{label}}{{#if isLore}} <i class="fa-solid fa-book"></i>{{/if}}</span>
+                        <span class="pips">{{#each pips}}<i class="pip {{#if filled}}filled{{/if}} {{#if next}}next{{/if}}"></i>{{/each}}</span>
+                        <span class="rank">{{rankLabel}}{{#if picked}} <i class="fa-solid fa-arrow-right"></i> {{newRankLabel}}{{/if}}</span>
+                    </button>
+                </li>
+                {{/each}}
+            </ul>
+            {{/if}}
+
+            {{#if target.isFeat}}
+            {{#if current}}
+            <div class="pcc-chosen">
+                <img src="{{current.img}}" alt="">
+                <span>{{localize "PF2ECC.Plan.Planned"}}: <strong>{{current.name}}</strong></span>
+                <button type="button" class="pcc-link" data-action="unplan" data-id="{{target.slotId}}"><i class="fa-solid fa-xmark"></i> {{localize "PF2ECC.Clear"}}</button>
+            </div>
+            {{/if}}
+            <div class="pcc-toolbar">
+                <input type="search" class="pcc-search" placeholder="{{localize 'PF2ECC.Search'}}" value="{{search}}">
+                {{> pccRarity rarity=rarity}}
+                <label class="pcc-check"><input type="checkbox" data-eligible {{#if eligibleOnly}}checked{{/if}}> {{localize "PF2ECC.HideLocked"}}</label>
+                <span class="pcc-total"><span class="pcc-count">{{total}}</span> {{localize "PF2ECC.Options"}}</span>
+            </div>
+            {{> pccFilters filters=filters}}
+            <div class="pcc-split">
+                <ul class="pcc-list">
+                    {{#each rows}}
+                    <li class="pcc-row {{#if selected}}selected{{/if}} {{#if previewing}}previewing{{/if}} {{#if locked}}locked{{/if}}" data-action="preview" data-uuid="{{uuid}}" data-search="{{search}}">
+                        <img src="{{img}}" alt="">
+                        <div class="pcc-row-main">
+                            <div class="pcc-row-title">
+                                <span class="name">{{name}}</span>
+                                {{#if rarityLabel}}<span class="rarity {{rarity}}">{{rarityLabel}}</span>{{/if}}
+                            </div>
+                            {{#if prereqs.length}}
+                            <div class="pcc-prereqs">{{#each prereqs}}<span class="prereq {{state}}">{{text}}</span>{{/each}}</div>
+                            {{/if}}
+                        </div>
+                        <span class="lvl">{{level}}</span>
+                        {{#if locked}}
+                        <span class="pcc-add locked" data-tooltip="{{localize 'PF2ECC.Lock.Tooltip'}}"><i class="fa-solid fa-lock"></i></span>
+                        {{else}}
+                        <button type="button" class="pcc-add" data-action="plan" data-uuid="{{uuid}}" data-tooltip="{{localize 'PF2ECC.Plan.Use'}}"><i class="fa-solid fa-star"></i></button>
+                        {{/if}}
+                    </li>
+                    {{else}}
+                    <li class="pcc-empty">{{localize "PF2ECC.NoResults"}}</li>
+                    {{/each}}
+                </ul>
+                {{> pccDetail}}
+            </div>
+            {{/if}}
+
+            {{else}}
+            <h2 class="pcc-step-title">{{localize "PF2ECC.Plan.Title"}}</h2>
+            <p class="pcc-lede">{{localize "PF2ECC.Plan.Lede"}}</p>
+            <p class="pcc-note">{{localize "PF2ECC.Plan.Note"}}</p>
+            {{#unless slotCount}}<p class="pcc-warning">{{localize "PF2ECC.Plan.Nothing"}}</p>{{/unless}}
+            {{/if}}
+        </section>
+    </div>
+
+    <footer class="pcc-footer">
+        <span class="pcc-note">{{localize "PF2ECC.Plan.Footer" n=plannedCount total=slotCount}}{{#if brokenCount}} <strong class="pcc-broken-note">{{localize "PF2ECC.Plan.BrokenCount" n=brokenCount}}</strong>{{/if}}</span>
+        <span class="pcc-spacer"></span>
+        {{#if plannedCount}}<button type="button" class="pcc-link" data-action="clearAll"><i class="fa-solid fa-trash"></i> {{localize "PF2ECC.Plan.ClearAll"}}</button>{{/if}}
+    </footer>
+</div>
