@@ -1,27 +1,33 @@
-/* PF2e Character Creator: a dark, gold-trimmed CRPG look, scoped to the wizard window */
+/* PF2e Character Creator: styled to match the PF2e character sheet, scoped to the module windows */
 
 .pf2e-cc {
-    --pcc-bg: #17130f;
-    --pcc-bg-2: #211b15;
-    --pcc-bg-3: #2c241b;
-    --pcc-line: #4a3c2a;
-    --pcc-gold: #d8b25c;
-    --pcc-gold-2: #f3d58b;
-    --pcc-text: #ece3d2;
-    --pcc-muted: #a8997f;
-    --pcc-red: #c8553d;
-    --pcc-green: #7bb26a;
-    --pcc-blue: #6a9fd8;
-    --pcc-uncommon: #a0522d;
-    --pcc-rare: #1e4a8c;
-    --pcc-unique: #6a2c91;
-    --pcc-font: "Signika", "Palatino Linotype", serif;
+    /* Colours follow the PF2e character sheet: its own CSS variables, with the sheet's values as fallbacks */
+    --pcc-bg: var(--bg, #f8f4f1);
+    --pcc-bg-2: var(--bg-dark, #e7d9cf);
+    --pcc-bg-3: color-mix(in srgb, var(--bg-dark, #e7d9cf) 80%, var(--alt, #786452));
+    --pcc-panel: color-mix(in srgb, var(--bg, #f8f4f1) 55%, white);
+    --pcc-line: var(--color-border-divider, #baa991);
+    --pcc-gold: var(--color-pf-primary, #5e0000);
+    --pcc-gold-2: var(--color-pf-primary-light, #770000);
+    --pcc-band: var(--color-pf-primary, #5e0000);
+    --pcc-band-dark: var(--color-pf-primary-darker, #2b0000);
+    --pcc-on-accent: var(--color-pf-tertiary, #e9d7a1);
+    --pcc-on-accent-soft: var(--color-pf-tertiary-light, #f3e9ca);
+    --pcc-text: var(--text-dark, #191813);
+    --pcc-muted: var(--sub, #605856);
+    --pcc-red: var(--color-pf-primary-lighter, #910000);
+    --pcc-green: var(--color-bg-size, #3a7b59);
+    --pcc-blue: var(--color-pf-secondary, #171f69);
+    --pcc-uncommon: var(--color-rarity-uncommon, #98513d);
+    --pcc-rare: var(--color-rarity-rare, #002664);
+    --pcc-unique: var(--color-rarity-unique, #54166e);
+    --pcc-font: var(--font-primary, "Signika"), "Palatino Linotype", serif;
     --pcc-title: "Modesto Condensed", "Eczar", "Palatino Linotype", serif;
 }
 
 .pf2e-cc .window-content {
     padding: 0;
-    background: radial-gradient(ellipse at top, #2b2218 0%, var(--pcc-bg) 65%);
+    background: var(--pcc-bg);
     color: var(--pcc-text);
     font-family: var(--pcc-font);
     overflow: hidden;
@@ -40,8 +46,9 @@
     align-items: center;
     gap: 14px;
     padding: 12px 18px;
-    border-bottom: 2px solid var(--pcc-gold);
-    background: linear-gradient(90deg, rgba(216, 178, 92, 0.18), rgba(0, 0, 0, 0) 70%);
+    border-bottom: 3px solid var(--pcc-on-accent);
+    background: linear-gradient(90deg, var(--pcc-band-dark), var(--pcc-band) 75%);
+    color: var(--pcc-on-accent-soft);
     flex: none;
 }
 .pf2e-cc .pcc-portrait {
@@ -49,23 +56,23 @@
     height: 64px;
     object-fit: cover;
     object-position: top;
-    border: 2px solid var(--pcc-gold);
+    border: 2px solid var(--pcc-on-accent);
     border-radius: 50%;
-    box-shadow: 0 0 12px rgba(216, 178, 92, 0.5);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--pcc-gold) 50%, transparent);
 }
 .pf2e-cc .pcc-banner h1 {
     margin: 0;
     border: none;
     font-family: var(--pcc-title);
     font-size: 30px;
-    color: var(--pcc-gold-2);
+    color: var(--pcc-on-accent);
     letter-spacing: 0.5px;
 }
 .pf2e-cc .pcc-levels {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: var(--pcc-muted);
+    color: var(--pcc-on-accent-soft);
 }
 .pf2e-cc .pcc-lvl {
     display: inline-grid;
@@ -74,14 +81,15 @@
     height: 28px;
     border-radius: 4px;
     font-weight: bold;
-    border: 1px solid var(--pcc-line);
-    background: var(--pcc-bg-2);
+    border: 1px solid var(--pcc-on-accent);
+    background: var(--pcc-band-dark);
+    color: var(--pcc-on-accent-soft);
 }
 .pf2e-cc .pcc-lvl.new {
-    color: var(--pcc-bg);
-    background: var(--pcc-gold);
-    border-color: var(--pcc-gold-2);
-    box-shadow: 0 0 10px rgba(243, 213, 139, 0.7);
+    color: var(--pcc-band-dark);
+    background: var(--pcc-on-accent);
+    border-color: var(--pcc-on-accent-soft);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--pcc-gold-2) 70%, transparent);
 }
 .pf2e-cc .pcc-class {
     margin-left: 6px;
@@ -98,7 +106,7 @@
     flex: 0 0 220px;
     overflow-y: auto;
     border-right: 1px solid var(--pcc-line);
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--pcc-bg-2);
     padding: 10px 0;
 }
 .pf2e-cc .pcc-steps ol {
@@ -117,13 +125,13 @@
     transition: background 0.15s, color 0.15s;
 }
 .pf2e-cc .pcc-step-link:hover {
-    background: rgba(216, 178, 92, 0.08);
+    background: color-mix(in srgb, var(--pcc-gold) 8%, transparent);
     color: var(--pcc-text);
 }
 .pf2e-cc .pcc-step-link.active {
     color: var(--pcc-gold-2);
     border-left-color: var(--pcc-gold);
-    background: linear-gradient(90deg, rgba(216, 178, 92, 0.2), transparent);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--pcc-gold) 20%, transparent), transparent);
 }
 .pf2e-cc .pcc-step-icon {
     width: 26px;
@@ -199,7 +207,7 @@
     gap: 10px;
     padding: 10px 18px;
     border-top: 2px solid var(--pcc-gold);
-    background: rgba(0, 0, 0, 0.35);
+    background: var(--pcc-bg-2);
     flex: none;
 }
 .pf2e-cc .pcc-spacer {
@@ -213,7 +221,7 @@
     min-width: 120px;
     height: 36px;
     padding: 0 16px;
-    background: var(--pcc-bg-3);
+    background: var(--pcc-panel);
     color: var(--pcc-text);
     border: 1px solid var(--pcc-line);
     border-radius: 4px;
@@ -221,13 +229,13 @@
 }
 .pf2e-cc .pcc-footer button:hover:not([disabled]) {
     border-color: var(--pcc-gold);
-    box-shadow: 0 0 8px rgba(216, 178, 92, 0.4);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--pcc-gold) 40%, transparent);
 }
 .pf2e-cc .pcc-footer .pcc-next,
 .pf2e-cc .pcc-footer .pcc-confirm {
-    background: linear-gradient(180deg, #8a6a2a, #5c4317);
-    border-color: var(--pcc-gold);
-    color: #fff4d6;
+    background: linear-gradient(180deg, var(--color-pf-primary-lighter, #910000), var(--color-pf-primary-dark, #440000));
+    border-color: var(--pcc-band-dark);
+    color: var(--pcc-on-accent);
     font-weight: bold;
 }
 .pf2e-cc .pcc-footer .pcc-confirm {
@@ -236,8 +244,8 @@
     animation: pcc-glow 2s ease-in-out infinite;
 }
 @keyframes pcc-glow {
-    0%, 100% { box-shadow: 0 0 6px rgba(243, 213, 139, 0.4); }
-    50% { box-shadow: 0 0 16px rgba(243, 213, 139, 0.9); }
+    0%, 100% { box-shadow: 0 0 6px color-mix(in srgb, var(--pcc-gold-2) 40%, transparent); }
+    50% { box-shadow: 0 0 16px color-mix(in srgb, var(--pcc-gold-2) 90%, transparent); }
 }
 
 /* Overview ------------------------------------------------------------ */
@@ -331,8 +339,8 @@
 }
 .pf2e-cc .pcc-attr.picked {
     border-color: var(--pcc-gold-2);
-    background: linear-gradient(180deg, rgba(216, 178, 92, 0.3), var(--pcc-bg-2));
-    box-shadow: 0 0 12px rgba(243, 213, 139, 0.5);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pcc-gold) 30%, transparent), var(--pcc-bg-2));
+    box-shadow: 0 0 12px color-mix(in srgb, var(--pcc-gold-2) 50%, transparent);
 }
 .pf2e-cc .pcc-attr[disabled] {
     opacity: 0.45;
@@ -391,7 +399,7 @@
 }
 .pf2e-cc .pcc-skill.picked {
     border-color: var(--pcc-gold-2);
-    box-shadow: 0 0 10px rgba(243, 213, 139, 0.4);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--pcc-gold-2) 40%, transparent);
 }
 .pf2e-cc .pcc-skill[disabled] {
     opacity: 0.4;
@@ -422,7 +430,7 @@
 }
 .pf2e-cc .pip.next {
     background: var(--pcc-gold-2);
-    border-color: #fff;
+    border-color: var(--pcc-gold);
     box-shadow: 0 0 6px var(--pcc-gold-2);
 }
 
@@ -444,7 +452,7 @@
 }
 .pf2e-cc .pcc-search:focus {
     border-color: var(--pcc-gold);
-    box-shadow: 0 0 6px rgba(216, 178, 92, 0.4);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--pcc-gold) 40%, transparent);
 }
 .pf2e-cc .pcc-rarity {
     display: inline-flex;
@@ -475,7 +483,7 @@
     overflow-y: auto;
     border: 1px solid var(--pcc-line);
     border-radius: 4px;
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--pcc-panel);
 }
 .pf2e-cc .pcc-row,
 .pf2e-cc .pcc-card {
@@ -483,7 +491,7 @@
     align-items: center;
     gap: 10px;
     padding: 6px 10px;
-    border-bottom: 1px solid rgba(74, 60, 42, 0.6);
+    border-bottom: 1px solid var(--pcc-line);
     cursor: pointer;
 }
 .pf2e-cc .pcc-row[hidden] {
@@ -491,14 +499,14 @@
 }
 .pf2e-cc .pcc-row:hover,
 .pf2e-cc .pcc-card:hover {
-    background: rgba(216, 178, 92, 0.08);
+    background: color-mix(in srgb, var(--pcc-gold) 8%, transparent);
 }
 .pf2e-cc .pcc-row.previewing,
 .pf2e-cc .pcc-card.previewing {
-    background: rgba(216, 178, 92, 0.12);
+    background: color-mix(in srgb, var(--pcc-gold) 12%, transparent);
 }
 .pf2e-cc .pcc-row.selected {
-    background: linear-gradient(90deg, rgba(216, 178, 92, 0.35), rgba(216, 178, 92, 0.08));
+    background: linear-gradient(90deg, color-mix(in srgb, var(--pcc-gold) 35%, transparent), color-mix(in srgb, var(--pcc-gold) 8%, transparent));
     box-shadow: inset 3px 0 0 var(--pcc-gold-2);
 }
 .pf2e-cc .pcc-row.ineligible {
@@ -689,7 +697,7 @@
     margin-bottom: 8px;
     border: 1px solid var(--pcc-gold);
     border-radius: 4px;
-    background: rgba(216, 178, 92, 0.12);
+    background: color-mix(in srgb, var(--pcc-gold) 12%, transparent);
 }
 .pf2e-cc .pcc-chosen img {
     width: 28px;
@@ -761,7 +769,7 @@
     align-items: center;
     gap: 6px;
     padding: 3px 4px 3px 6px;
-    background: rgba(216, 178, 92, 0.15);
+    background: color-mix(in srgb, var(--pcc-gold) 15%, transparent);
     border: 1px solid var(--pcc-gold);
     border-radius: 16px;
     cursor: pointer;
@@ -797,7 +805,7 @@
     cursor: pointer;
 }
 .pf2e-cc .pcc-review li[data-action]:hover {
-    background: rgba(216, 178, 92, 0.08);
+    background: color-mix(in srgb, var(--pcc-gold) 8%, transparent);
 }
 .pf2e-cc .pcc-review i:first-child {
     color: var(--pcc-gold);
@@ -830,9 +838,9 @@
     line-height: 1;
     font-size: 11px;
     border-radius: 50%;
-    border: 1px solid #a37b2c;
-    background: #5c4317;
-    color: #fff4d6;
+    border: 1px solid var(--pcc-band-dark);
+    background: var(--pcc-band);
+    color: var(--pcc-on-accent);
     cursor: pointer;
     flex: none;
 }
@@ -943,9 +951,9 @@
     width: auto;
     height: auto;
     padding: 3px 10px;
-    background: #5c4317;
-    color: #fff4d6;
-    border: 1px solid #a37b2c;
+    background: var(--pcc-band);
+    color: var(--pcc-on-accent);
+    border: 1px solid var(--pcc-band-dark);
     border-radius: 3px;
     cursor: pointer;
 }
@@ -1057,7 +1065,7 @@
 }
 .pf2e-cc .pcc-attr-total.key {
     border-color: var(--pcc-gold);
-    box-shadow: 0 0 8px rgba(216, 178, 92, 0.35);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--pcc-gold) 35%, transparent);
 }
 .pf2e-cc .pcc-attr-total .abbr {
     font-family: var(--pcc-title);
@@ -1075,7 +1083,7 @@
 .pf2e-cc .pcc-boost-group {
     margin: 10px 0;
     padding: 8px 10px;
-    background: rgba(0, 0, 0, 0.18);
+    background: var(--pcc-bg-2);
     border: 1px solid var(--pcc-line);
     border-radius: 6px;
 }
@@ -1122,8 +1130,8 @@
 }
 .pf2e-cc .pcc-chip.picked {
     border-color: var(--pcc-gold-2);
-    background: linear-gradient(180deg, rgba(216, 178, 92, 0.35), var(--pcc-bg-2));
-    box-shadow: 0 0 8px rgba(243, 213, 139, 0.45);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pcc-gold) 35%, transparent), var(--pcc-bg-2));
+    box-shadow: 0 0 8px color-mix(in srgb, var(--pcc-gold-2) 45%, transparent);
 }
 .pf2e-cc .pcc-chip.auto {
     border-color: var(--pcc-green);
@@ -1170,13 +1178,13 @@
     gap: 10px;
     margin: 6px;
     padding: 8px 12px;
-    background: #211b15;
-    border: 1px solid #d8b25c;
+    background: var(--color-pf-primary-dark, #440000);
+    border: 1px solid var(--color-pf-tertiary, #e9d7a1);
     border-radius: 6px;
-    color: #ece3d2;
+    color: var(--color-pf-tertiary-light, #f3e9ca);
 }
 .pf2e-cc-create-banner > i {
-    color: #f3d58b;
+    color: var(--color-pf-tertiary, #e9d7a1);
     font-size: 20px;
 }
 .pf2e-cc-create-banner span {
@@ -1185,8 +1193,8 @@
 .pf2e-cc-create-banner button {
     flex: 0 0 auto;
     width: auto;
-    background: #d8b25c;
-    color: #17130f;
+    background: var(--color-pf-tertiary, #e9d7a1);
+    color: var(--color-pf-primary-darker, #2b0000);
     border: none;
     font-weight: bold;
 }
@@ -1324,7 +1332,7 @@
     margin-bottom: 8px;
     border: 1px dashed var(--pcc-gold);
     border-radius: 4px;
-    background: rgba(216, 178, 92, 0.08);
+    background: color-mix(in srgb, var(--pcc-gold) 8%, transparent);
 }
 .pf2e-cc .pcc-planned.warn {
     border-color: #c9762b;
@@ -1335,7 +1343,7 @@
     padding: 0 6px;
     border-radius: 8px;
     background: var(--pcc-gold);
-    color: #1b1b1b;
+    color: var(--pcc-on-accent);
     white-space: nowrap;
 }
 .pf2e-cc .pcc-planner .pcc-step-label em {
@@ -1344,4 +1352,52 @@
 .pf2e-cc .pcc-planner .pcc-step-link.broken .pcc-step-state,
 .pf2e-cc .pcc-planner .pcc-broken-note {
     color: #c9762b;
+}
+
+/* Language chips: icon, name and rarity always on one aligned line */
+.pf2e-cc .pcc-chip.pcc-lang {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    height: 32px;
+    line-height: 1.2;
+    padding: 0 10px;
+    overflow: hidden;
+}
+.pf2e-cc .pcc-lang .pcc-lang-icon {
+    flex: 0 0 14px;
+    text-align: center;
+    font-size: 12px;
+}
+.pf2e-cc .pcc-lang .pcc-lang-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pf2e-cc .pcc-lang .rank {
+    flex: none;
+    text-transform: uppercase;
+    font-size: 10px;
+}
+
+/* Class kit choice in the gear step */
+.pf2e-cc .pcc-kit {
+    margin: 6px 0 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--pcc-line);
+    border-radius: 4px;
+    background: var(--pcc-panel);
+}
+.pf2e-cc .pcc-kit p {
+    margin: 6px 0 2px;
+}
+.pf2e-cc .pcc-kit-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
 }

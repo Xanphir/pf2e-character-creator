@@ -12,7 +12,7 @@
  *   - feats can't be planned more often than they can be taken
  * If an earlier change breaks a later pick, that pick is flagged and the wizard won't use it.
  */
-import { ATTRIBUTES, MODULE_ID, RANK_LABELS, applyFeatFilters, checkPrerequisite, dedicationBlock, getArchetypeMap, getIndex, grantAccess, openDedication } from "./data.js";
+import { ATTRIBUTES, MODULE_ID, archetypeFeatFilter, rarityAllowed, RANK_LABELS, applyFeatFilters, checkPrerequisite, dedicationBlock, getArchetypeMap, getIndex, grantAccess, openDedication } from "./data.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 
@@ -66,7 +66,7 @@ export class BuildPlanner extends HandlebarsApplicationMixin(ApplicationV2) {
             search: "",
             rarity: { common: true, uncommon: true, rare: true, unique: true },
             filters: {},
-            eligibleOnly: false,
+            eligibleOnly: true,
             requested: new Set(),
         };
         this.previewCache = new Map();
@@ -278,15 +278,14 @@ export class BuildPlanner extends HandlebarsApplicationMixin(ApplicationV2) {
     #slotFilter(slot, state) {
         const classSlug = this.actor.class?.slug ?? this.actor.class?.name.slugify();
         const ancestry = this.ancestryTraits;
-        const hasDedication = state.feats.some((f) => (f.traits ?? []).includes("dedication"));
-        const isArchetype = (f) => f.traits.includes("dedication") || (hasDedication && f.traits.includes("archetype"));
+        const isArchetype = archetypeFeatFilter({ classSlug, className: this.actor.class?.name, taken: state.feats, archMap: this.archMap });
         switch (slot.groupId) {
             case "ancestry":
                 return (f) => f.category === "ancestry" && f.traits.some((t) => ancestry.includes(t));
             case "class":
-                return (f) => (f.category === "class" && f.traits.includes(classSlug)) || ((f.category === "class" || f.category === "skill") && isArchetype(f));
+                return (f) => (f.category === "class" && f.traits.includes(classSlug)) || (isArchetype(f));
             case "archetype":
-                return (f) => (f.category === "class" || f.category === "skill") && isArchetype(f);
+                return (f) => isArchetype(f);
             case "skill":
                 return (f) => f.category === "skill";
             case "general":
@@ -318,7 +317,7 @@ export class BuildPlanner extends HandlebarsApplicationMixin(ApplicationV2) {
         }
         const unlocked = this.#access().unlocked.has(f.uuid);
         const reasons = [];
-        if (!unlocked && f.rarity && f.rarity !== "common") {
+        if (!unlocked && !rarityAllowed() && f.rarity && f.rarity !== "common") {
             reasons.push(game.i18n.format("PF2ECC.Lock.Rarity", { rarity: game.i18n.localize(CONFIG.PF2E.rarityTraits[f.rarity] ?? f.rarity) }));
         }
         const unmet = prereqs.filter((p) => p.state === "unmet").map((p) => p.text);

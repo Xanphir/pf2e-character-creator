@@ -245,6 +245,18 @@ export function checkPrerequisite(text, ctx) {
 /* -------------------------------------------- */
 
 /** Unlock one feat or spell (by UUID) for a character. GM only. */
+/**
+ * GM world setting: when on, players can pick uncommon and rare options (ancestries, heritages,
+ * backgrounds, feats, spells, gear, languages) without asking. When off, those need GM approval.
+ */
+export function rarityAllowed() {
+    try {
+        return !!game.settings.get(MODULE_ID, "allowUncommon");
+    } catch {
+        return false;
+    }
+}
+
 export async function grantAccess(actor, uuid) {
     const current = new Set(actor.getFlag(MODULE_ID, "unlocked") ?? []);
     if (current.has(uuid)) return;
@@ -416,6 +428,31 @@ export function openDedication(taken, map) {
         if (count < 2) return { name: ded.name, count };
     }
     return null;
+}
+
+/**
+ * Which feats count as archetype feats for this character (Free Archetype slots, and archetype
+ * feats taken in class slots). GM Core, Free Archetype: the extra slot can only hold archetype feats.
+ *  - dedications (but not the multiclass dedication of the character's own class)
+ *  - follow-up feats of an archetype whose dedication the character already has
+ *  - never the character's own class feats
+ */
+export function archetypeFeatFilter({ classSlug, className, taken = [], archMap }) {
+    const dedications = taken.filter((f) => (f.traits ?? []).includes("dedication"));
+    const dedKeys = dedications.map((d) => keyOf(d.name));
+    const ownMulticlass = className ? keyOf(`${className} Dedication`) : null;
+    return (f) => {
+        const traits = f.traits ?? [];
+        if (f.category !== "class" && f.category !== "skill") return false;
+        if (!traits.includes("archetype") && !traits.includes("dedication")) return false;
+        if (classSlug && traits.includes(classSlug)) return false;
+        if (traits.includes("dedication")) return keyOf(f.name) !== ownMulticlass;
+        return dedKeys.some((key) => {
+            const members = archMap?.get(key);
+            if (members && (members.has(keyOf(f.name)) || members.has(idOf(f.uuid)))) return true;
+            return (f.prerequisites ?? []).some((p) => keyOf(p).includes(key));
+        });
+    };
 }
 
 /** Prerequisite-style row that locks a dedication while another one is unfinished */

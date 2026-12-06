@@ -51,7 +51,7 @@ The creator walks through:
 7. **Spells**: cantrips and spells for the starting level. Sorcerers, summoners and witches pick their tradition. Repertoire casters pick one spell per slot; spellbook casters pick their starting spells plus 2 per level after 1st.
 8. **Gear Shop**, then **Review & Create**.
 
-Starting wealth is 15 gp at level 1, or the GM Core lump sum for higher levels (for example 270 gp at level 5). The **Gear Shop** step lets the player spend it on weapons, armor, shields, gear and consumables up to their level. Whatever they don't spend becomes coins. Uncommon and rare items need GM approval. Kits aren't sold; buy their contents separately.
+Starting wealth is 15 gp at level 1, or the GM Core lump sum for higher levels (for example 270 gp at level 5). The **Gear Shop** step first asks whether the player takes their **class kit** or just the gold. Class kits are the quick equipment packages from Player Core (p. 268) and Player Core 2 (p. 277), each with its optional extras; the kit's price comes out of the starting gold. Classes without a package (for example the magus or kineticist) get the Adventurer's Pack. Then the player can spend what's left on weapons, armor, shields, gear and consumables up to their level. Whatever they don't spend becomes coins.
 
 **Spell tradition.** Sorcerers, witches and summoners pick their bloodline, patron or eidolon on the Spells step, and the tradition follows from it. Players can't pick a different tradition. Where an option allows more than one (the draconic bloodline or a dragon eidolon), they choose only among those. The GM can set any tradition. If the player picks a different bloodline or patron when PF2e asks during creation, the module follows what is actually on the character.
 
@@ -89,18 +89,6 @@ Uncommon and rare replacements can be picked but are flagged on the GM's card.
 
 Macro: `game.modules.get("pf2e-character-creator").api.revise(actor)`
 
-## Undo Level Up
-
-Right after a level-up, the sheet header shows **Undo Level Up**. It puts the character back the way they were before
-the last level-up done through the module: level, XP, boosts, skill ranks, spell slots and any repertoire spell that was
-swapped out are restored, and the feats, class features and spells that level added are removed. Only the most recent
-level-up can be undone.
-
-* **The GM** confirms and it happens straight away.
-* **Players** send a request; the GM gets a whispered card with **Approve** and **Deny**.
-
-Macro: `game.modules.get("pf2e-character-creator").api.undo(actor)`
-
 ## Build Planner
 
 Click **Plan Build** in the sheet header to plan every future level up to 20: attribute boosts (levels 5, 10, 15, 20),
@@ -126,7 +114,10 @@ Macro: `game.modules.get("pf2e-character-creator").api.plan(actor)`
 
 ## Requirements and GM approval
 
-* **Locked options.** Uncommon and rare feats, spells and gear, and anything with requirements that aren't met, show a lock. Uncommon and rare ancestries, heritages and backgrounds aren't locked: they show a reminder to check with the GM.
+* **Uncommon and rare setting.** *Configure Settings → PF2e Character Creator → Players can pick uncommon and rare options*. Off (the default): uncommon and rare ancestries, heritages, backgrounds, feats, spells, gear and languages are locked until the GM approves them for that character. On: players can pick them freely.
+* **Hide locked** is on by default in every list, so players only see what they can take. Untick it to see locked options and ask the GM for them.
+* **Free Archetype.** The extra feat at 2nd level and every even level after can only be an archetype feat (GM Core): a dedication, or a feat from an archetype the character already has. The character's own class feats, and feats from archetypes they haven't joined, don't appear there. The multiclass dedication for the character's own class is left out too.
+* **Locked options.** Uncommon and rare feats, spells and gear, and anything with requirements that aren't met, show a lock.
 * **Dedications.** A character can't take a new dedication until they have two other feats from their current archetype (Player Core p. 215). Feats listed in the archetype count even when they're skill or general feats taken in other slots, such as Medic's Treat Condition. The list comes from the PF2e system's Archetypes journal. For homebrew archetypes, any feat that requires the dedication counts. Players can read them but can't pick them.
 * **Asking for access.** A player can click **Ask the GM to unlock it**. This whispers the GM a chat card with **Approve** and **Deny** buttons. If the GM denies something and changes their mind, the card shows **Approve instead**. An approved unlock can be taken back with **Revoke**. Approving unlocks that option for that character only, and the player's open wizard updates straight away.
 * **GM shortcuts.** When the GM opens the wizard on a character, locked options show **Unlock for this character** instead. Spell steps also show GM-only buttons to open another tradition's spell list for that character, for feats that give ongoing access.

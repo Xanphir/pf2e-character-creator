@@ -148,6 +148,10 @@
             "OtherPacks": {
                 "Name": "Search homebrew and module compendiums",
                 "Hint": "Also look for feats and spells in compendiums from your world and other modules, not just the PF2e system's own."
+            },
+            "AllowUncommon": {
+                "Name": "Players can pick uncommon and rare options",
+                "Hint": "When on, players can freely pick uncommon and rare ancestries, heritages, backgrounds, feats, spells, gear and languages. When off, those are locked until you approve them for that character (players can ask from the window)."
             }
         },
         "GMOnly": "Only the GM sees this",
@@ -324,7 +328,7 @@
             "Chat": "{name} was revised"
         },
         "Gear": {
-            "Lede": "Spend your starting gold. Anything you don't spend stays as coins. Items above your level are hidden; uncommon and rare items need GM approval.",
+            "Lede": "Take your class kit or start with gold, then spend what's left in the shop. Anything you don't spend stays as coins. Items above your level are hidden.",
             "Budget": "Starting gold",
             "Spent": "Spent",
             "Left": "Left",
@@ -341,7 +345,16 @@
                 "shield": "Shields",
                 "equipment": "Gear",
                 "consumable": "Consumables"
-            }
+            },
+            "ModeKit": "Class kit",
+            "ModeGold": "Gold only",
+            "KitTitle": "{name} kit ({price})",
+            "KitGeneric": "Your class has no Player Core equipment package, so its kit is the Adventurer's Pack.",
+            "KitDeity": "Add your deity's favored weapon from the shop below.",
+            "KitOptions": "Kit options (paid from your gold)",
+            "KitNote": "Class kits are the quick equipment packages from Player Core and Player Core 2. The kit's cost comes out of your starting gold.",
+            "KitSummary": "{name} kit",
+            "KitMissing": "These kit items weren't found in the compendium and were skipped: {list}"
         },
         "Undo": {
             "Button": "Undo Level Up",

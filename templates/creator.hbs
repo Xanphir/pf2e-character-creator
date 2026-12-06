@@ -221,10 +221,11 @@
             <p class="pcc-lede">{{localize "PF2ECC.Create.LangLede" granted=langs.granted n=langs.count}} <span class="pcc-counter">{{localize "PF2ECC.Create.Remaining" n=langs.remaining}}</span></p>
             <div class="pcc-skill-grid">
                 {{#each langs.rows}}
-                <button type="button" class="pcc-chip wide {{#if picked}}picked{{/if}} {{#if locked}}locked{{/if}}" data-action="pickLanguage" data-slug="{{slug}}"
+                <button type="button" class="pcc-chip wide pcc-lang {{#if picked}}picked{{/if}} {{#if locked}}locked{{/if}}" data-action="pickLanguage" data-slug="{{slug}}"
                     {{#if disabled}}{{#unless locked}}disabled{{/unless}}{{/if}}
                     {{#if locked}}data-tooltip="{{#if ../langs.isGM}}{{localize 'PF2ECC.Lock.Unlock'}}{{else if lock.requested}}{{localize 'PF2ECC.Request.Waiting'}}{{else}}{{localize 'PF2ECC.Lock.Ask'}}{{/if}}"{{/if}}>
-                    {{#if locked}}<i class="fa-solid fa-lock"></i> {{/if}}{{name}}{{#if fromAncestry}} <i class="fa-solid fa-dna" data-tooltip="{{localize 'PF2ECC.Create.FromAncestry'}}"></i>{{/if}}
+                    <span class="pcc-lang-icon">{{#if locked}}<i class="fa-solid fa-lock"></i>{{else if fromAncestry}}<i class="fa-solid fa-dna" data-tooltip="{{localize 'PF2ECC.Create.FromAncestry'}}"></i>{{/if}}</span>
+                    <span class="pcc-lang-name">{{name}}</span>
                     {{#if rarityLabel}}<span class="rank">{{rarityLabel}}</span>{{/if}}
                 </button>
                 {{/each}}
@@ -382,6 +383,27 @@
                 <span>{{localize "PF2ECC.Gear.Spent"}}: <strong>{{gear.spent}}</strong></span>
                 <span class="left">{{localize "PF2ECC.Gear.Left"}}: <strong>{{gear.remaining}}</strong></span>
             </div>
+            {{#if gear.kit.ready}}
+            <div class="pcc-kit">
+                <div class="pcc-ranks">
+                    <button type="button" class="pcc-rank {{#if gear.kit.taking}}active{{/if}}" data-action="gearMode" data-mode="kit"><i class="fa-solid fa-box-open"></i> {{localize "PF2ECC.Gear.ModeKit"}}</button>
+                    <button type="button" class="pcc-rank {{#unless gear.kit.taking}}active{{/unless}}" data-action="gearMode" data-mode="gold"><i class="fa-solid fa-coins"></i> {{localize "PF2ECC.Gear.ModeGold"}}</button>
+                </div>
+                {{#if gear.kit.taking}}
+                <p><strong>{{localize "PF2ECC.Gear.KitTitle" name=gear.kit.className price=gear.kit.price}}</strong>: {{#each gear.kit.items}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+                {{#if gear.kit.generic}}<p class="pcc-note">{{localize "PF2ECC.Gear.KitGeneric"}}</p>{{/if}}
+                {{#if gear.kit.deityWeapon}}<p class="pcc-note">{{localize "PF2ECC.Gear.KitDeity"}}</p>{{/if}}
+                {{#if gear.kit.options.length}}
+                <div class="pcc-kit-options"><span>{{localize "PF2ECC.Gear.KitOptions"}}:</span>
+                    {{#each gear.kit.options}}
+                    <button type="button" class="pcc-chip {{#if checked}}picked{{/if}}" data-action="kitOption" data-index="{{index}}">{{label}} <span class="rank">{{price}}</span></button>
+                    {{/each}}
+                </div>
+                {{/if}}
+                <p class="pcc-note">{{localize "PF2ECC.Gear.KitNote"}}</p>
+                {{/if}}
+            </div>
+            {{/if}}
             {{#if gear.cart.length}}
             <ul class="pcc-picks pcc-cart">
                 {{#each gear.cart}}

@@ -4,7 +4,7 @@
  * background and class are never offered. A player's changes go to the GM as a chat card with
  * Approve / Deny; the GM's own changes apply straight away.
  */
-import { ATTRIBUTES, MODULE_ID, checkPrerequisite, dedicationBlock, getArchetypeMap, getIndex, grantAccess, openDedication } from "./data.js";
+import { ATTRIBUTES, MODULE_ID, archetypeFeatFilter, rarityAllowed, checkPrerequisite, dedicationBlock, getArchetypeMap, getIndex, grantAccess, openDedication } from "./data.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 
@@ -26,7 +26,7 @@ export class ReviseCharacter extends HandlebarsApplicationMixin(ApplicationV2) {
             changes: new Map(), // old item id -> change
             preview: null,
             rarity: { common: true, uncommon: true, rare: true, unique: true },
-            eligibleOnly: false,
+            eligibleOnly: true,
             search: "",
             busy: false,
             requested: new Set(),
@@ -152,7 +152,7 @@ export class ReviseCharacter extends HandlebarsApplicationMixin(ApplicationV2) {
             warnings: prereqs.filter((p) => p.state === "unknown").map((p) => p.text),
             unlocked,
             requested: this.r.requested.has(entry.uuid),
-            rarityNote: entry.rarity && entry.rarity !== "common" && !unlocked,
+            rarityNote: entry.rarity && entry.rarity !== "common" && !unlocked && !rarityAllowed(),
         };
     }
 
@@ -161,15 +161,17 @@ export class ReviseCharacter extends HandlebarsApplicationMixin(ApplicationV2) {
         const classSlug = cls ? (cls.slug ?? cls.name.slugify()) : null;
         const countsAs = this.actor.system.details?.ancestry?.countsAs ?? [];
         const ancestryTraits = [...countsAs, this.actor.ancestry?.slug, this.actor.heritage?.slug].filter(Boolean);
-        const hasDedication = this.actor.itemTypes.feat.some((f) => f.id !== target.id && (f.system.traits?.value ?? []).includes("dedication"));
-        const isArchetype = (f) => f.traits.includes("dedication") || (hasDedication && f.traits.includes("archetype"));
+        const taken = this.actor.itemTypes.feat
+            .filter((f) => f.id !== target.id && Number(String(f.system.location ?? "").split("-").pop() || 0) < target.level)
+            .map((f) => ({ name: f.name, uuid: f.sourceId ?? f.uuid, traits: f.system.traits?.value ?? [], prerequisites: (f.system.prerequisites?.value ?? []).map((x) => x.value) }));
+        const isArchetype = archetypeFeatFilter({ classSlug, className: cls?.name, taken, archMap: this.archMap });
         switch (target.groupId) {
             case "ancestry":
                 return (f) => f.category === "ancestry" && f.traits.some((t) => ancestryTraits.includes(t));
             case "class":
-                return (f) => (f.category === "class" && f.traits.includes(classSlug)) || (target.level >= 2 && (f.category === "class" || f.category === "skill") && isArchetype(f));
+                return (f) => (f.category === "class" && f.traits.includes(classSlug)) || (target.level >= 2 && isArchetype(f));
             case "archetype":
-                return (f) => (f.category === "class" || f.category === "skill") && isArchetype(f);
+                return (f) => isArchetype(f);
             case "skill":
                 return (f) => f.category === "skill";
             case "general":

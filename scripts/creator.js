@@ -7,6 +7,8 @@ import {
     CLASS_CASTING,
     CLASS_TRADITION,
     MODULE_ID,
+    archetypeFeatFilter,
+    rarityAllowed,
     RANK_LABELS,
     STARTING_SPELLS,
     STARTING_WEALTH,
@@ -26,6 +28,7 @@ import {
     getIndex,
     grantAccess,
 } from "./data.js";
+import { kitFor, optionLabel, resolveKitItems } from "./kits.js";
 import { sorcerousGifts } from "./plan.js";
 import { applyPathbuilder, readPathbuilder } from "./pathbuilder.js";
 
@@ -91,13 +94,16 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             search: {},
             rarity: { common: true, uncommon: true, rare: true, unique: true },
             filters: {},
-            eligibleOnly: false,
+            eligibleOnly: true,
             preview: null,
             requested: new Set(),
             busy: false,
             imported: null,
             importGear: null,
             cart: [],
+            gearMode: "gold",
+            kitOptions: [],
+            kitClass: null,
             shopTab: "all",
         };
         this.docs = {};
@@ -134,6 +140,8 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             confirm: CharacterCreator.#onConfirm,
             importPathbuilder: CharacterCreator.#onImportPathbuilder,
             buyGear: CharacterCreator.#onBuyGear,
+            gearMode: CharacterCreator.#onGearMode,
+            kitOption: CharacterCreator.#onKitOption,
             pickLanguage: CharacterCreator.#onPickLanguage,
             clearFilters: CharacterCreator.#onClearFilters,
             sellGear: CharacterCreator.#onSellGear,
@@ -174,6 +182,9 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             imported: null,
             importGear: null,
             cart: [],
+            gearMode: "gold",
+            kitOptions: [],
+            kitClass: null,
         });
         this.docs = {};
     }
@@ -455,7 +466,23 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     get spent() {
-        return this.c.cart.reduce((sum, it) => sum + it.cost * it.qty, 0);
+        return this.c.cart.reduce((sum, it) => sum + it.cost * it.qty, 0) + this.kitCost;
+    }
+
+    /** The class kit (Player Core quick equipment package), if the player took it */
+    get kit() {
+        if (this.c.gearMode !== "kit" || !this.classSlug) return null;
+        if (this.c.kitClass !== this.classSlug) {
+            this.c.kitClass = this.classSlug;
+            this.c.kitOptions = [];
+        }
+        return kitFor(this.classSlug);
+    }
+
+    get kitCost() {
+        const kit = this.kit;
+        if (!kit) return 0;
+        return kit.price + this.c.kitOptions.reduce((sum, i) => sum + (kit.options[i]?.price ?? 0), 0);
     }
 
     /** Whether the class's rules allow another spell (rank 0 = cantrip) */
@@ -594,15 +621,16 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     /**
-     * Lock state for an option. softRarity (ancestries, heritages, backgrounds): uncommon and rare
-     * options can be picked, with a reminder to check with the GM, instead of being locked.
+     * Lock state for an option. Uncommon and rare options are locked unless the GM unlocked them for this
+     * character, or the GM setting allows them for everyone.
      */
-    #lockFor(entry, prereqs = [], { softRarity = false } = {}) {
+    #lockFor(entry, prereqs = []) {
         const unlocked = this.#access().unlocked.has(entry.uuid);
         const reasons = [];
-        const rare = !unlocked && entry.rarity && entry.rarity !== "common";
-        const rarityWarning = rare && softRarity ? game.i18n.format("PF2ECC.Lock.RaritySoft", { rarity: game.i18n.localize(CONFIG.PF2E.rarityTraits[entry.rarity] ?? entry.rarity) }) : null;
-        if (rare && !softRarity) {
+        // The GM's "allow uncommon and rare" setting opens everything; otherwise rarity needs GM approval
+        const rare = !unlocked && !rarityAllowed() && entry.rarity && entry.rarity !== "common";
+        const rarityWarning = null;
+        if (rare) {
             reasons.push(game.i18n.format("PF2ECC.Lock.Rarity", { rarity: game.i18n.localize(CONFIG.PF2E.rarityTraits[entry.rarity] ?? entry.rarity) }));
         }
         const unmet = prereqs.filter((p) => p.state === "unmet").map((p) => p.text);
@@ -632,7 +660,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         const rows = [];
         for (const e of list) {
             if (!rarity[e.rarity] && e.uuid !== selected) continue;
-            const lock = this.#lockFor(e, [], { softRarity: true });
+            const lock = this.#lockFor(e);
             if (this.c.eligibleOnly && lock.locked && e.uuid !== selected) continue;
             rows.push({
                 ...e,
@@ -820,17 +848,19 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         const anc = this.docs.ancestry;
         const ancestryTraits = [anc && (anc.system.slug || anc.name.slugify()), this.docs.heritage && (this.docs.heritage.system.slug || this.docs.heritage.name.slugify())].filter(Boolean);
         const classSlug = this.classSlug;
-        const hasDedication = Object.entries(this.c.feats).some(
-            ([id, uuid]) => id !== slot.slotId && Number(id.split("-").pop()) < slot.level && this.featIndex.find((f) => f.uuid === uuid)?.traits.includes("dedication"),
-        );
-        const isArchetype = (f) => f.traits.includes("dedication") || (hasDedication && f.traits.includes("archetype"));
+        // Feats picked in earlier levels' slots decide which archetypes are open
+        const taken = Object.entries(this.c.feats)
+            .filter(([id]) => id !== slot.slotId && Number(id.split("-").pop()) < slot.level)
+            .map(([, uuid]) => this.featIndex.find((x) => x.uuid === uuid))
+            .filter(Boolean);
+        const isArchetype = archetypeFeatFilter({ classSlug, className: this.docs.class?.name, taken, archMap: this.archMap });
         switch (slot.groupId) {
             case "ancestry":
                 return (f) => f.category === "ancestry" && f.traits.some((t) => ancestryTraits.includes(t));
             case "class":
-                return (f) => (f.category === "class" && f.traits.includes(classSlug)) || (slot.level >= 2 && (f.category === "class" || f.category === "skill") && isArchetype(f));
+                return (f) => (f.category === "class" && f.traits.includes(classSlug)) || (slot.level >= 2 && isArchetype(f));
             case "archetype":
-                return (f) => (f.category === "class" || f.category === "skill") && isArchetype(f);
+                return (f) => isArchetype(f);
             case "skill":
                 return (f) => f.category === "skill";
             case "general":
@@ -1032,12 +1062,31 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             total: rows.length,
             tabs: Object.keys(SHOP_TABS).map((key) => ({ key, label: game.i18n.localize(`PF2ECC.Gear.Tab.${key}`), active: key === c.shopTab })),
             cart: c.cart.map((it) => ({ ...it, line: formatCopper(it.cost * it.qty) })),
+            kit: this.#kitContext(),
             budget: formatCopper(this.budget),
             spent: formatCopper(this.spent),
             remaining: formatCopper(remaining),
             search: c.search.gear ?? "",
             rarity: c.rarity,
             eligibleOnly: c.eligibleOnly,
+        };
+    }
+
+    #kitContext() {
+        if (!this.classSlug) return { ready: false };
+        const kit = kitFor(this.classSlug);
+        const taking = this.c.gearMode === "kit";
+        const label = (pairs) => pairs.map(([name, qty]) => (qty > 1 ? `${name} ×${qty}` : name));
+        return {
+            ready: true,
+            taking,
+            className: this.docs.class?.name ?? "",
+            price: formatCopper(kit.price),
+            items: label(kit.items),
+            generic: !!kit.generic,
+            deityWeapon: !!kit.deityWeapon,
+            options: kit.options.map((o, i) => ({ index: i, label: optionLabel(o), price: formatCopper(o.price), checked: this.c.kitOptions.includes(i) })),
+            total: formatCopper(this.kitCost),
         };
     }
 
@@ -1100,7 +1149,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             sections.push({
                 icon: "fa-solid fa-store",
                 label: game.i18n.localize("PF2ECC.Create.Step.Gear"),
-                value: game.i18n.format("PF2ECC.Gear.Summary", { n: c.cart.reduce((s, it) => s + it.qty, 0), left: formatCopper(this.budget - this.spent) }),
+                value: (this.kit ? `${game.i18n.format("PF2ECC.Gear.KitSummary", { name: this.docs.class?.name ?? "" })} · ` : "") + game.i18n.format("PF2ECC.Gear.Summary", { n: c.cart.reduce((s, it) => s + it.qty, 0), left: formatCopper(this.budget - this.spent) }),
                 stepId: "gear",
             });
         }
@@ -1192,6 +1241,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             if (last.qty > 1) last.qty -= 1;
             else this.c.cart.pop();
         }
+        while (this.spent > this.budget && this.c.kitOptions.length) this.c.kitOptions.pop();
         this.c.cart = this.c.cart.filter((it) => (this.gearIndex?.find((g) => g.uuid === it.uuid)?.level ?? 0) <= level);
         this.render();
     }
@@ -1466,6 +1516,31 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         this.render();
     }
 
+    static #onGearMode(event, target) {
+        const mode = target.dataset.mode === "kit" ? "kit" : "gold";
+        const before = this.c.gearMode;
+        this.c.gearMode = mode;
+        if (mode === "kit" && this.spent > this.budget) {
+            this.c.gearMode = before;
+            ui.notifications.warn(game.i18n.localize("PF2ECC.Gear.TooDear"));
+        }
+        this.render();
+    }
+
+    static #onKitOption(event, target) {
+        const i = Number(target.dataset.index);
+        const list = this.c.kitOptions;
+        if (list.includes(i)) list.splice(list.indexOf(i), 1);
+        else {
+            list.push(i);
+            if (this.spent > this.budget) {
+                list.pop();
+                ui.notifications.warn(game.i18n.localize("PF2ECC.Gear.TooDear"));
+            }
+        }
+        this.render();
+    }
+
     static #onSellGear(event, target) {
         event.stopPropagation?.();
         const i = this.c.cart.findIndex((x) => x.uuid === target.dataset.uuid);
@@ -1689,8 +1764,25 @@ export async function buildCharacter(actor, creator) {
         const money = Object.fromEntries(Object.entries(c.importGear.money).filter(([, v]) => v > 0));
         if (Object.keys(money).length && actor.inventory?.addCurrency) await actor.inventory.addCurrency(money);
     } else {
-        // Gear bought in the shop, then whatever money is left over
+        // Class kit (if taken), gear bought in the shop, then whatever money is left over
         const sources = [];
+        const kit = creator.kit;
+        if (kit) {
+            const pairs = [...kit.items, ...creator.c.kitOptions.flatMap((i) => kit.options[i]?.items ?? [])];
+            const missing = [];
+            for (const it of await resolveKitItems(pairs)) {
+                const doc = it.uuid ? await fromUuid(it.uuid) : null;
+                if (!doc) {
+                    missing.push(it.name);
+                    continue;
+                }
+                const src = doc.toObject();
+                // Kits (the Adventurer's Pack) are unpacked by the PF2e system when added to the character
+                if (src.type !== "kit") src.system.quantity = it.qty;
+                sources.push(src);
+            }
+            if (missing.length) ui.notifications.warn(game.i18n.format("PF2ECC.Gear.KitMissing", { list: missing.join(", ") }));
+        }
         for (const it of c.cart) {
             const doc = await fromUuid(it.uuid);
             if (!doc) continue;

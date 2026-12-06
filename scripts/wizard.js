@@ -2,7 +2,7 @@
  * The level-up wizard window.
  */
 import { applyLevelUp } from "./apply.js";
-import { ATTRIBUTES, MODULE_ID, RANK_LABELS, applyFeatFilters, checkPrerequisite, dedicationBlock, getArchetypeMap, getIndex, grantAccess, openDedication } from "./data.js";
+import { ATTRIBUTES, MODULE_ID, archetypeFeatFilter, rarityAllowed, RANK_LABELS, applyFeatFilters, checkPrerequisite, dedicationBlock, getArchetypeMap, getIndex, grantAccess, openDedication } from "./data.js";
 import { buildPlan } from "./plan.js";
 import { getPlan } from "./planner.js";
 
@@ -46,7 +46,7 @@ export class LevelUpWizard extends HandlebarsApplicationMixin(ApplicationV2) {
             rarity: { common: true, uncommon: true, rare: true, unique: true },
             filters: {},
             requested: new Set(),
-            eligibleOnly: false,
+            eligibleOnly: true,
             preview: null,
             busy: false,
         };
@@ -447,7 +447,7 @@ export class LevelUpWizard extends HandlebarsApplicationMixin(ApplicationV2) {
         const access = this.#access();
         const unlocked = access.unlocked.has(entry.uuid);
         const reasons = [];
-        if (!unlocked && entry.rarity && entry.rarity !== "common") {
+        if (!unlocked && !rarityAllowed() && entry.rarity && entry.rarity !== "common") {
             reasons.push(game.i18n.format("PF2ECC.Lock.Rarity", { rarity: game.i18n.localize(CONFIG.PF2E.rarityTraits[entry.rarity] ?? entry.rarity) }));
         }
         const unmet = prereqs.filter((p) => p.state === "unmet").map((p) => p.text);
@@ -491,17 +491,14 @@ export class LevelUpWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
     #featFilter(slot) {
         const p = this.plan;
-        const hasDedication =
-            this.actor.itemTypes.feat.some((f) => f.traits.has("dedication")) ||
-            Object.entries(this.wiz.feats).some(([id, uuid]) => id !== slot.slotId && this.featIndex.find((f) => f.uuid === uuid)?.traits.includes("dedication"));
-        const isArchetype = (f) => f.traits.includes("dedication") || (hasDedication && f.traits.includes("archetype"));
+        const isArchetype = archetypeFeatFilter({ classSlug: p.classSlug, className: this.actor.class?.name, taken: this.#takenFeats(slot.slotId), archMap: this.archMap });
         switch (slot.groupId) {
             case "ancestry":
                 return (f) => f.category === "ancestry" && f.traits.some((t) => p.ancestryTraits.includes(t));
             case "class":
-                return (f) => (f.category === "class" && f.traits.includes(p.classSlug)) || ((f.category === "class" || f.category === "skill") && isArchetype(f));
+                return (f) => (f.category === "class" && f.traits.includes(p.classSlug)) || (isArchetype(f));
             case "archetype":
-                return (f) => (f.category === "class" || f.category === "skill") && isArchetype(f);
+                return (f) => isArchetype(f);
             case "skill":
                 return (f) => f.category === "skill";
             case "general":

@@ -15,7 +15,7 @@ export async function applyLevelUp(actor, plan, choices) {
     const hpBefore = actor.hitPoints?.max ?? actor.system.attributes.hp.max;
 
     /* 0. Remember how the character was, so the level-up can be undone */
-    await saveUndoSnapshot(actor, plan, choices);
+    // Undo Level Up was removed in favour of Revise; no snapshot is saved any more
 
     /* 1. Actor update */
     const update = { "system.details.level.value": plan.to };

@@ -188,6 +188,17 @@ Hooks.once("init", () => {
         },
         default: "always",
     });
+    game.settings.register(MODULE_ID, "allowUncommon", {
+        name: "PF2ECC.Settings.AllowUncommon.Name",
+        hint: "PF2ECC.Settings.AllowUncommon.Hint",
+        scope: "world",
+        config: true,
+        type: Boolean,
+        default: false,
+        onChange: () => {
+            for (const app of foundry.applications.instances.values()) if (app.options?.classes?.includes("pf2e-cc")) app.render();
+        },
+    });
     game.settings.register(MODULE_ID, "includeOtherPacks", {
         name: "PF2ECC.Settings.OtherPacks.Name",
         hint: "PF2ECC.Settings.OtherPacks.Hint",
@@ -214,7 +225,7 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", () => {
     const module = game.modules.get(MODULE_ID);
-    module.api = { open: openWizard, create: openCreator, revise: openRevise, undo: openUndo, plan: openPlanner, LevelUpWizard, BuildPlanner, CharacterCreator, ReviseCharacter };
+    module.api = { open: openWizard, create: openCreator, revise: openRevise, plan: openPlanner, LevelUpWizard, BuildPlanner, CharacterCreator, ReviseCharacter };
     if (game.system.id !== "pf2e") {
         console.warn(`${MODULE_ID} | This module only works with the Pathfinder 2e system.`);
     }
@@ -231,14 +242,6 @@ Hooks.on("getActorSheetHeaderButtons", (sheet, buttons) => {
             onclick: () => openCreator(actor),
         });
         return;
-    }
-    if (actor?.isOwner && undoInfo(actor)) {
-        buttons.unshift({
-            label: game.i18n.localize("PF2ECC.Undo.Button"),
-            class: "pf2e-cc-undo",
-            icon: "fa-solid fa-rotate-left",
-            onclick: () => openUndo(actor),
-        });
     }
     if (canRevise(actor)) {
         buttons.unshift({
@@ -274,14 +277,6 @@ Hooks.on("getHeaderControlsActorSheetV2", (app, controls) => {
             onClick: () => openCreator(actor),
         });
         return;
-    }
-    if (actor?.isOwner && undoInfo(actor)) {
-        controls.unshift({
-            icon: "fa-solid fa-rotate-left",
-            label: "PF2ECC.Undo.Button",
-            action: "pf2eUndoLevelUp",
-            onClick: () => openUndo(actor),
-        });
     }
     if (canRevise(actor)) {
         controls.unshift({
